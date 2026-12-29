@@ -39,9 +39,18 @@
 
     </main>
     <footer style="background: var(--canvas); border-top: 0;">
-        <div class="footer-inner"><p style="text-align: center; font-weight: bold; font-size: clamp(2rem, 5vw, 4rem); line-height: 1.15; color: var(--blue);">WELCOME</p></div>
+        <div class="footer-inner"><p style="text-align: center; font-weight: bold; font-size: clamp(2rem, 5vw, 4rem); line-height: 1.15; color: var(--blue);"><a id="welcome-link" href="projects.html" aria-label="Welcome — visit a random page" title="Discover a random page" style="text-decoration: none;">WELCOME</a></p></div>
     </footer>
     <script src="scripts/liturgical-season.js?v=20261229"></script>
     <script src="scripts/nav.js?v=20261229"></script>
+    <script>
+      (() => {
+        const link = document.getElementById("welcome-link");
+        const destinations = ["projects.html", "dogs.html#ellie", "dogs.html#scott", "woodworking.html", "stained_glass.html", "jorindra/"];
+        const choose = () => { link.href = destinations[Math.floor(Math.random() * destinations.length)]; };
+        choose();
+        link.addEventListener("click", choose);
+      })();
+    </script>
 </body>
 </html>
