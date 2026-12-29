@@ -211,3 +211,22 @@ footer { margin-top: auto; background: var(--control); border-top: 1px solid var
         text-align-last: left;
     }
 }
+
+/* Three destinations lead the landing page. Long-form content lives behind them. */
+.landing-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.65rem, 1.4vw, 1rem);
+}
+.landing-button {
+    min-height: 4rem;
+    padding: .85rem 1.1rem;
+    font-size: clamp(1.15rem, 1rem + .55vw, 1.55rem);
+    text-align: center;
+}
+.landing-copy { padding-top: 0; padding-bottom: 2.5rem; }
+.landing-copy .hero-copy { margin-inline: auto; }
+@media (orientation: portrait) and (max-width: 900px) {
+    .landing-actions { grid-template-columns: minmax(0, 1fr); }
+    .landing-button { min-height: 3.75rem; }
+}
