@@ -1,7 +1,10 @@
-function easterDate(year) {
-    if (year === undefined || year === null) {
-        year = new Date().getFullYear();
-    }
+// General Roman Calendar as observed in the dioceses of the United States.
+// References: USCCB Liturgical Year & Calendar and Proper Calendar for the U.S.
+// https://www.usccb.org/prayer-worship/liturgical-year
+// https://www.usccb.org/prayer-and-worship/liturgical-year-and-calendar/proper-calendar
+// https://www.usccb.org/resources/newsletter-2023-11.pdf (Baptism on Monday exception)
+// This is a civil-date calculation; transition evenings are explicitly identified.
+function easterDate(year = new Date().getFullYear()) {
     const a = year % 19;
     const b = Math.floor(year / 100);
     const c = year % 100;
@@ -16,41 +19,56 @@ function easterDate(year) {
     const m = Math.floor((a + 11 * h + 22 * l) / 451);
     const month = Math.floor((h + l - 7 * m + 114) / 31);
     const day = ((h + l - 7 * m + 114) % 31) + 1;
-    return { year, month, day };
+    return {year, month, day};
 }
-
-document.addEventListener("DOMContentLoaded", function () {
-    const seasonElement = document.getElementById("liturgical-season");
-
-    const getLiturgicalSeason = () => {
-        const today = new Date();
-        const year = today.getFullYear();
-
-        // Approximate dates for liturgical seasons
-        const adventStart = new Date(year, 10, 27); // 4th Sunday before Christmas
-        const christmasStart = new Date(year, 11, 25); // December 25
-        const ordinaryTimeStart = new Date(year, 0, 10); // After Baptism of the Lord
-        const lentStart = new Date(year, 1, 14); // Ash Wednesday (approx.)
-        const easter = easterDate(year);
-        const easterStart = new Date(year, easter.month - 1, easter.day); // Easter Sunday (actual)
-        // Calculate Pentecost: 49 days after Easter
-        const pentecostStart = new Date(easterStart);
-        pentecostStart.setDate(easterStart.getDate() + 49);
-
-        if (today >= adventStart && today < christmasStart) {
-            return "Advent";
-        } else if (today >= christmasStart && today < ordinaryTimeStart) {
-            return "Christmas";
-        } else if (today >= lentStart && today < easterStart) {
-            return "Lent";
-        } else if (today >= easterStart && today < pentecostStart) {
-            return "Easter";
-        } else {
-            return "Ordinary Time";
-        }
+// Work with UTC day numbers to avoid daylight-saving jumps. Extract the civil
+// date from the visitor's local clock, not the server's timezone.
+const dayNumber = (year, month, day) => Date.UTC(year, month - 1, day) / 86400000;
+const weekday = day => new Date(day * 86400000).getUTCDay();
+const sundayOnOrAfter = day => day + (7 - weekday(day)) % 7;
+function liturgicalBoundaries(year) {
+    const easter = easterDate(year);
+    const easterDay = dayNumber(year, easter.month, easter.day);
+    const epiphany = sundayOnOrAfter(dayNumber(year, 1, 2));
+    const epiphanyDate = new Date(epiphany * 86400000).getUTCDate();
+    // In the U.S., Epiphany is transferred to January 2–8. If Jan. 7
+    // or Jan. 8, Baptism is the next Monday, otherwise the next Sunday.
+    const baptism = epiphany + (epiphanyDate >= 7 ? 1 : 7);
+    return {
+        baptism,
+        ashWednesday: easterDay - 46,
+        holyThursday: easterDay - 3,
+        holySaturday: easterDay - 1,
+        easter: easterDay,
+        pentecost: easterDay + 49,
+        advent: sundayOnOrAfter(dayNumber(year, 11, 27)),
+        christmasEve: dayNumber(year, 12, 24),
+        christmas: dayNumber(year, 12, 25)
     };
-
-    const season = getLiturgicalSeason();
-    seasonElement.textContent = `Current Liturgical Season: ${season}`;
-    console.log(`liturgical-season.js is loaded and running"`);
-});
+}
+function getLiturgicalSeason(date = new Date()) {
+    const year = date.getFullYear();
+    const today = dayNumber(year, date.getMonth() + 1, date.getDate());
+    const b = liturgicalBoundaries(year);
+    if (today <= b.baptism || today >= b.christmas) return 'Christmas';
+    if (today === b.christmasEve) return 'Advent / Christmas (vigil)';
+    if (today >= b.advent) return 'Advent';
+    if (today === b.holyThursday) return 'Lent / Paschal Triduum (evening)';
+    if (today === b.holySaturday) return 'Paschal Triduum / Easter (vigil)';
+    if (today > b.holyThursday && today < b.easter) return 'Paschal Triduum';
+    if (today >= b.easter && today <= b.pentecost) return 'Easter';
+    if (today >= b.ashWednesday && today < b.holyThursday) return 'Lent';
+    return 'Ordinary Time';
+}
+if (typeof document !== 'undefined') {
+    const refresh = () => {
+        const seasonElement = document.getElementById('liturgical-season');
+        if (seasonElement) seasonElement.textContent = 'Current Liturgical Season: ' + getLiturgicalSeason();
+    };
+    document.addEventListener('DOMContentLoaded', refresh);
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    // Update even if the website is left open across midnight.
+    setInterval(refresh, 60000);
+}
+if (typeof module !== 'undefined') module.exports = {easterDate, liturgicalBoundaries, getLiturgicalSeason};

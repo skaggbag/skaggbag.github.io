@@ -8,43 +8,58 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div id="nav-placeholder"></div>
+    <div id="nav-placeholder">
+<nav class="site-nav" aria-label="Main navigation">
+  <a class="nav-logo" href="index.html" aria-label="John Skaggs home">
+    <img src="images/logo.PNG" alt="Logo" width="1024" height="594">
+  </a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav-links" aria-label="Open menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg> Menu
+  </button>
+  <div class="nav-links" id="site-nav-links">
+    <a href="dogs.html">Pets</a>
+    <a href="woodworking.html">Woodworking</a>
+    <a href="stained_glass.html">Stained&nbsp;Glass</a>
+    <a href="projects.html">Projects</a>
+    <a href="pdf/john_skaggs_resume.pdf" target="_blank" rel="noopener">Resume</a>
+  </div>
+</nav>
+    </div>
 
-    <header>
+    <header class="home-hero">
+      <div class="hero-copy" id="about_me">
         <p id="liturgical-season">Loading liturgical season...</p>
-    </header>
 
-    <main>
-        <section id="about_me">
-            <h1>Welcome to My Personal Website</h2>
+            <h1>Welcome to My Personal Website</h1>
             <p>Welcome! My name is John Skaggs. I am a Catholic West Virginian. I went to Marshall University where I studied
             civil engineering and applied mathematics with some post graduate work in mathematics. Since college I have worked
             primarily on bridges and bridge-like structures. Some of my interests will be documented in the links above.
             Thank you for visiting!</p>
-            </p>
-        </section>
-        
+              </div>
+      <figure class="hero-image"><img src="images/john_through_the_years.png" alt="John through the years" width="1234" height="687" fetchpriority="high"></figure>
+    </header>
+    <main class="home-content">
+
         <section id="Pets">
             <h2>Pets</h2>
+            <div class="section-copy">
             <p>I currently have one beautiful Australian Shepherd. She is very playful and rambuctuous. She is also quiet intelligent.
-                I love her. 
-                <div style="text-align: center;">    
-                    <a href="dogs.html#ellie" class="button">Ellie</a>
-                </div>
-            </p>
+                I love her.
+                </p>
+                <div class="section-action"><a href="dogs.html#ellie" class="button">Ellie</a></div>
             <p>From May 2014 to May 2023 I had a beloved dog name Scott. Some things that his friends commented on the instagram post
                 announcing his passing were "Scott was the best dog ever", "He was the best dog", "He was the best dog ever".
-                <div style="text-align: center;">  
-                    <a href="dogs.html#scott" class="button">Scott</a>
-                </div>
-            </p>   
+                </p>
+                <div class="section-action"><a href="dogs.html#scott" class="button">Scott</a></div>
             <p>I like cats but they make my eyes water and itch really bad so I don't have one. When I was staying in Springdale, AR an
                 orange tabby used to play with me on the front porch of the airbnb I was renting.
             </p>
+        </div>
         </section>
 
         <section id="woodworking">
             <h2>Woodworking</h2>
+            <div class="section-copy">
             <p>I had been watching instagram shorts of people making boxes for some time and was driving past a funny looking store
                 front filled with toys in the window. On the side it said "Regular Open meeting every second Thursday at 6:30 pm"
                 and I thought "I know what that means".
@@ -55,14 +70,14 @@
                 I had not received the study materials ahead of time. It turned out that you are required to pass the exam with a minimum of 80%
                 prior to taking it home and correcting it. Everyone must turn in a 100% correct test before they can use the tools in the shop.
                 One 20 hour hands-on safety class and 2 test attempts later I was in.
-                <div style="text-align: center;">  
-                    <a href="woodworking.html" class="button">Learn More</a>
-                </div>
-            </p>
+                </p>
+                <div class="section-action"><a href="woodworking.html" class="button">Learn More</a></div>
+        </div>
         </section>
 
         <section id="stained-glass">
             <h2>Stained Glass</h2>
+            <div class="section-copy">
             <p>One day a guy named Larry came into the woodworking club and showed off a piece that he had created which caught my fancy.
                 He had built a wall clock with a cabinet which framed a stained glass window that a woman from his church helped him build.
                 her studio happened to be right next to my parent's house and I made a mental note to pop in at some point.
@@ -71,14 +86,13 @@
                 undertake a project that would take multiple sessions. However, the glass art studio offered classes that could be completed
                 in a single session so I thought I would give it a whirl. I really enjoyed the class and decided to keep at it. My portfolio
                 is currently rather meager, but in August I will build a lamp shade.
-                <div style="text-align: center;">  
-                    <a href="stained_glass.html" class="button">Learn More</a>
-                </div>
-            </p>
+                </p>
+                <div class="section-action"><a href="stained_glass.html" class="button">Learn More</a></div>
+        </div>
         </section>
     </main>
     <footer>
-        <p>&copy; 2025 John Skaggs. All rights reserved.</p>
+        <div class="footer-inner"><p>&copy; 2025 John Skaggs. All rights reserved.</p></div>
     </footer>
     <script src="scripts/liturgical-season.js"></script>
     <script src="scripts/nav.js"></script>

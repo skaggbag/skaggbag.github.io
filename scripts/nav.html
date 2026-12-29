@@ -1,25 +1,15 @@
-<!--
-<nav>
-    <a href="index.html">
-        <img src="images/logo.PNG" alt="Logo" style="width: 100px; height: auto;">
-    <a href="dogs.html">Pets</a>
-    <a href="woodworking.html">Woodworking</a>
-    <a href="stained_glass.html">Stained Glass</a>
-    <a href="coding.html">Coding</a>
-</nav>
--->
-<nav>
-  <div class="nav-logo">
-    <a href="index.html">
-      <img src="images/logo.PNG" alt="Logo" />
-    </a>
-  </div>
-  <button class="nav-toggle" aria-label="Open menu">&#9776;</button>
-  <div class="nav-links">
+<nav class="site-nav" aria-label="Main navigation">
+  <a class="nav-logo" href="index.html" aria-label="John Skaggs home">
+    <img src="images/logo.PNG" alt="Logo" width="1024" height="594">
+  </a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav-links" aria-label="Open menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg> Menu
+  </button>
+  <div class="nav-links" id="site-nav-links">
     <a href="dogs.html">Pets</a>
     <a href="woodworking.html">Woodworking</a>
     <a href="stained_glass.html">Stained&nbsp;Glass</a>
-    <a href="coding.html">Coding</a>
-    <a href="./pdf/john_skaggs_resume.pdf" target="_blank">Resume</a>
+    <a href="projects.html">Projects</a>
+    <a href="pdf/john_skaggs_resume.pdf" target="_blank" rel="noopener">Resume</a>
   </div>
 </nav>

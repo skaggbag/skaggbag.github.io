@@ -1,17 +1,25 @@
-// This script dynamically loads the navigation bar from an external HTML file
-// and inserts it into the page. It also handles the active class for the current page.
-// Load the navigation dynamically
-fetch('scripts/nav.html')
-    .then(response => response.text())
-    .then(data => {
-        document.getElementById('nav-placeholder').innerHTML = data;
-        // Add the event listener here, after nav is loaded
-        const toggle = document.querySelector('.nav-toggle');
-        const links = document.querySelector('.nav-links');
-        if (toggle && links) {
-            toggle.addEventListener('click', function() {
-                links.classList.toggle('active');
-            });
+// Enhance the already-present HTML navigation without hiding it when JS is disabled.
+const nav = document.querySelector('.site-nav');
+if (nav) {
+    const toggle = nav.querySelector('.nav-toggle');
+    const links = nav.querySelector('.nav-links');
+    nav.dataset.enhanced = 'true';
+    const setOpen = open => {
+        links.classList.toggle('active', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    nav.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && links.classList.contains('active')) {
+            setOpen(false); toggle.focus();
         }
-    })
-    .catch(error => console.error('Error loading navigation:', error));
+    });
+    links.addEventListener('click', () => setOpen(false));
+    const desktop = matchMedia('(min-width: 801px)');
+    desktop.addEventListener('change', () => setOpen(false));
+    const current = location.pathname.split('/').pop() || 'index.html';
+    nav.querySelectorAll('a').forEach(a => {
+        if (a.getAttribute('href') === current) a.setAttribute('aria-current', 'page');
+    });
+}

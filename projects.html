@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="nav-placeholder">
+<nav class="site-nav" aria-label="Main navigation">
+  <a class="nav-logo" href="index.html" aria-label="John Skaggs home">
+    <img src="images/logo.PNG" alt="Logo" width="1024" height="594">
+  </a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav-links" aria-label="Open menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg> Menu
+  </button>
+  <div class="nav-links" id="site-nav-links">
+    <a href="dogs.html">Pets</a>
+    <a href="woodworking.html">Woodworking</a>
+    <a href="stained_glass.html">Stained&nbsp;Glass</a>
+    <a href="projects.html">Projects</a>
+    <a href="pdf/john_skaggs_resume.pdf" target="_blank" rel="noopener">Resume</a>
+  </div>
+</nav>
+    </div>
+    <header class="page-heading">
+        <h1>John Skaggs' Projects</h1>
+        <p>Explore my various projects, including woodworking, stained glass, and coding.</p>
+    </header>
+    <main>
+        <section class="project-feature" id="jorinda">
+            <a href="jorindra/" aria-label="Open Jorinda and Jorindel"><img src="jorindra/assets/overlook.webp" alt="The lovers overlooking a mountain valley at sunset" width="1672" height="941" fetchpriority="high" decoding="async"></a>
+            <div>
+                <h2>Jorinda &amp; Jorindel — The Enchantment</h2>
+                <p>A second, panoramic study of the enchanted forest and the lovers' impending separation.</p>
+                <a href="jorindra/" class="button">Open the experience</a>
+            </div>
+        </section>
+        <section id="coding">
+            <h2>Coding Projects</h2>
+            <p>Explore my software development projects.</p>
+            <ul class="project-list">
+                <li>This website</li>
+                <li><a href="https://github.com/skaggbag/resume_public">Github repo containing my resume tex file</a>
+            </ul>
+        </section>
+    </main>
+    <footer>
+        <div class="footer-inner"><p>&copy; 2023 John Skaggs. All rights reserved.</p></div>
+    </footer>
+    <script src="scripts/nav.js"></script>
+</body>
+</html>
