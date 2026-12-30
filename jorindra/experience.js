@@ -8,6 +8,29 @@ const mix=(a,b,x)=>a+(b-a)*x;
 const smooth=(a,b,x)=>{let t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 let mode="opening",t=0,last=0,renderer=null,ready=false,idle,unlocked=false,yaw=0,pitch=0,targetYaw=0,targetPitch=0,drag=null,hintTimer,assetError=false,scoreError=false;
+const storyWords=$("storyWords"),storyPassage=$("storyPassage");
+const passages=[
+ [0,"It was a lovely evening. The sunshine glanced between the tree-trunks of the dark green-wood, while the turtle-doves sang plaintively in the old beech-trees."],
+ [26,"Yet Jorinda sat down in the sunshine, and could not help weeping and bewailing, while Joringel, too, soon became just as mournful. They both felt as miserable as if they had been going to die."],
+ [57,"Half the sun still appeared above the mountain; half had sunk below."],
+ [81,"Gazing round them, they found they had lost their way, and did not know how they should find the path home."]
+];
+const castlePassage="Joringel peered into the bushes and saw the old walls of the castle quite close to them; he was terror-struck, and became pale as death.";
+let displayedPassage="",hasLooked=false;
+function updatePassage(){
+ let next="";
+ if(mode!=="opening"&&mode!=="ended"&&warpAt===null){
+   if(locked)next=castlePassage;
+   else if(!hasLooked){
+     next=passages[0][1];for(const [at,words] of passages)if(t>=at)next=words;
+   }
+ }
+ if(next!==displayedPassage){
+   displayedPassage=next;storyPassage.textContent=next;
+   storyWords.classList.toggle("visible",!!next);
+ }
+}
+function beganLooking(){if(!hasLooked){hasLooked=true;updatePassage();hint.classList.remove("visible")}}
 let lastPaint=null,theatre=null,growth=0,travel=0,energy=0,velocity=0,locked=false,lockAt=0,lockFrom=0,lockAim=0,entryAt=null;
 let whirlpool=null,warpAt=null,warpDone=false,castleReady=false,scoreLoopStart=64;
 const castleTarget=$("castleTarget"),veil=$("veil");
@@ -135,11 +158,11 @@ canvas.addEventListener("webglcontextrestored",()=>{try{renderer=createRenderer(
 window.addEventListener("resize",()=>{renderer?.resize();theatre?.resize();paint(t,true)});
 function showControls(){if(mode==="opening"||mode==="ended")return;controls.hidden=false;controls.classList.add("visible");clearTimeout(idle);if(mode==="playing")idle=setTimeout(()=>{if(!controls.contains(document.activeElement))controls.classList.remove("visible")},2700)}
 function buttons(){pause.classList.toggle("playing-paused",mode==="paused");pause.setAttribute("aria-label",mode==="paused"?"Resume":"Pause");pause.title=mode==="paused"?"Resume":"Pause";mute.classList.toggle("muted",score.muted);mute.setAttribute("aria-label",score.muted?"Unmute sound":"Mute sound");mute.title=score.muted?"Unmute sound":"Mute sound"}
-function start(){if(assetError){location.reload();return}if(!ready||mode==="playing")return;if(mode==="opening"){t=0;score.currentTime=0;try{score.volume=1}catch(e){}opening.classList.add("dismissed")}mode="playing";last=performance.now();if(!warpDone&&!scoreError)score.play().catch(()=>{scoreError=true});showControls();buttons();status.textContent="The experience has begun."}
+function start(){if(assetError){location.reload();return}if(!ready||mode==="playing")return;if(mode==="opening"){t=0;score.currentTime=0;try{score.volume=1}catch(e){}opening.classList.add("dismissed")}mode="playing";updatePassage();last=performance.now();if(!warpDone&&!scoreError)score.play().catch(()=>{scoreError=true});showControls();buttons();status.textContent="The experience has begun."}
 function stop(){if(mode!=="playing")return;mode="paused";score.pause();buttons();showControls();status.textContent="Paused"}
 function toggle(){if(mode==="playing")stop();else if(mode==="paused")start()}
-function unlock(){if(unlocked)return;unlocked=true;stage.classList.add("free");hint.textContent="Drag to circle the lovers";stage.setAttribute("aria-label","A mountain overlook at twilight. Drag or use the left and right arrow keys to circle around the lovers.");status.textContent="You can now circle around the lovers. Drag, or use the left and right arrow keys.";hint.classList.add("visible");hintTimer=setTimeout(()=>hint.classList.remove("visible"),8500)}
-function reset(){growth=travel=energy=velocity=0;locked=false;lockAt=lockFrom=lockAim=0;entryAt=null;castleReady=false;warpAt=null;warpDone=false;whirlpool?.remove();whirlpool=null;castleTarget.hidden=true;veil.style.opacity=0;score.pause();score.currentTime=0;try{score.volume=1}catch(e){};mode="opening";t=0;yaw=pitch=targetYaw=targetPitch=0;unlocked=false;drag=null;stage.classList.remove("free","dragging","locked","warping");stage.setAttribute("aria-label","Two young lovers sit very still on a bench, looking into a mountain valley at sunset.");hint.textContent="Drag to circle the lovers";hint.classList.remove("visible");clearTimeout(hintTimer);opening.classList.remove("dismissed");controls.hidden=true;paint(0,true)}
+function unlock(){if(unlocked)return;unlocked=true;stage.classList.add("free");hint.textContent="Drag left or right to look around";stage.setAttribute("aria-label","A mountain overlook at twilight. Drag or use the left and right arrow keys to circle around the lovers.");status.textContent="You can now circle around the lovers. Drag, or use the left and right arrow keys.";hint.classList.add("visible");clearTimeout(hintTimer)}
+function reset(){growth=travel=energy=velocity=0;locked=false;lockAt=lockFrom=lockAim=0;entryAt=null;castleReady=false;warpAt=null;warpDone=false;whirlpool?.remove();whirlpool=null;castleTarget.hidden=true;veil.style.opacity=0;score.pause();score.currentTime=0;try{score.volume=1}catch(e){};mode="opening";t=0;hasLooked=false;updatePassage();yaw=pitch=targetYaw=targetPitch=0;unlocked=false;drag=null;stage.classList.remove("free","dragging","locked","warping");stage.setAttribute("aria-label","Two young lovers sit very still on a bench, looking into a mountain valley at sunset.");hint.textContent="Drag left or right to look around";hint.classList.remove("visible");clearTimeout(hintTimer);opening.classList.remove("dismissed");controls.hidden=true;paint(0,true)}
 function enterCastle(){
  if(!castleReady||warpAt!==null||mode!=="playing")return;
  castleTarget.hidden=true;castleReady=false;hint.classList.remove("visible");clearTimeout(hintTimer);
@@ -149,7 +172,7 @@ function enterCastle(){
  paint(t,true);
  try{whirlpool=window.createWhirlpool(stage,renderer?canvas:(fallback||picture),document.getElementById("orbitForeground"),reduced);whirlpool.render(0);}
  catch(e){console.warn("Whirlpool fallback",e);whirlpool={render(p){veil.style.opacity=String(p)},remove(){veil.style.opacity=0}}}
- warpAt=t;status.textContent="The enchanted world dissolves.";
+ warpAt=t;updatePassage();status.textContent="The enchanted world dissolves.";
  showControls();
 }
 function tick(now){
@@ -200,7 +223,7 @@ function tick(now){
    growth=Math.max(growth,mix(growth,1,1-Math.exp(-dt*1.9)));
    if(t-lockAt>=2.0&&!castleReady){
      castleReady=true;castleTarget.hidden=false;hint.textContent="Touch the castle";hint.classList.add("visible");
-     clearTimeout(hintTimer);hintTimer=setTimeout(()=>hint.classList.remove("visible"),8500);
+     clearTimeout(hintTimer);
      status.textContent="The castle holds the view. Select the castle to enter.";
    }
   }
@@ -208,6 +231,7 @@ function tick(now){
  if(mode==="playing"&&warpAt!==null&&!warpDone){
    try{score.volume=1-smooth(4.5,warpDuration,t-warpAt)*.92}catch(e){}
  }
+ updatePassage();
  if(mode!=="opening")paint(t);
  requestAnimationFrame(tick)
 }
@@ -217,11 +241,11 @@ pause.addEventListener("click",()=>{toggle();pause.blur()});
 mute.addEventListener("click",()=>{score.muted=!score.muted;buttons();mute.blur();showControls()});
 $("reset").addEventListener("click",()=>{reset();$("begin").focus({preventScroll:true})});
 $("full").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await main.requestFullscreen?.()}catch(e){}$("full").blur();showControls()});if(!main.requestFullscreen)$("full").hidden=true;
-stage.addEventListener("pointerdown",e=>{if(!unlocked||locked||mode!=="playing")return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};stage.setPointerCapture(e.pointerId);stage.classList.add("dragging");hint.classList.remove("visible");e.preventDefault()});
-stage.addEventListener("pointermove",e=>{if(!drag||locked||mode!=="playing"||e.pointerId!==drag.id)return;let w=stage.clientWidth;targetYaw=clamp(targetYaw-(e.clientX-drag.x)*5.9/w,yaw-TAU*.95,yaw+TAU*.95);drag.x=e.clientX;drag.y=e.clientY});
+stage.addEventListener("pointerdown",e=>{if(!unlocked||locked||mode!=="playing")return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};stage.setPointerCapture(e.pointerId);stage.classList.add("dragging");e.preventDefault()});
+stage.addEventListener("pointermove",e=>{if(!drag||locked||mode!=="playing"||e.pointerId!==drag.id)return;if(Math.abs(e.clientX-drag.x)>1)beganLooking();let w=stage.clientWidth;targetYaw=clamp(targetYaw-(e.clientX-drag.x)*5.9/w,yaw-TAU*.95,yaw+TAU*.95);drag.x=e.clientX;drag.y=e.clientY});
 const endDrag=()=>{drag=null;stage.classList.remove("dragging")};stage.addEventListener("pointerup",endDrag);stage.addEventListener("pointercancel",endDrag);stage.addEventListener("lostpointercapture",endDrag);
 main.addEventListener("pointermove",showControls);main.addEventListener("pointerdown",showControls);
-document.addEventListener("keydown",e=>{if(mode==="opening"||e.target.tagName==="BUTTON")return;if(e.code==="Space"){e.preventDefault();toggle()}else if(e.key.toLowerCase()==="m"){score.muted=!score.muted;buttons()}else if(unlocked&&!locked&&mode==="playing"&&["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();if(e.key==="ArrowLeft")targetYaw=Math.max(yaw-TAU*.95,targetYaw-.30);if(e.key==="ArrowRight")targetYaw=Math.min(yaw+TAU*.95,targetYaw+.30);hint.classList.remove("visible")}showControls()});
+document.addEventListener("keydown",e=>{if(mode==="opening"||e.target.tagName==="BUTTON")return;if(e.code==="Space"){e.preventDefault();toggle()}else if(e.key.toLowerCase()==="m"){score.muted=!score.muted;buttons()}else if(unlocked&&!locked&&mode==="playing"&&["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();if(e.key==="ArrowLeft")targetYaw=Math.max(yaw-TAU*.95,targetYaw-.30);if(e.key==="ArrowRight")targetYaw=Math.min(yaw+TAU*.95,targetYaw+.30);beganLooking()}showControls()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&mode==="playing")stop()});score.addEventListener("error",()=>{scoreError=true});score.addEventListener("ended",()=>{if(mode==="playing"&&!warpDone&&score.duration>scoreLoopStart+5){score.currentTime=scoreLoopStart;score.play().catch(()=>{scoreError=true})}});document.addEventListener("fullscreenchange",()=>{let msg=document.fullscreenElement?"Exit fullscreen":"Enter fullscreen";$("full").setAttribute("aria-label",msg);$("full").title=msg;renderer?.resize();theatre?.resize();paint(t,true)});
 requestAnimationFrame(tick);
 })();
