@@ -19,7 +19,7 @@ const castlePassage="Joringel peered into the bushes and saw the old walls of th
 let displayedPassage="",hasLooked=false;
 function updatePassage(){
  let next="";
- if(mode!=="opening"&&mode!=="ended"&&warpAt===null){
+ if(mode!=="ended"&&warpAt===null){
    if(locked)next=castlePassage;
    else if(!hasLooked){
      next=passages[0][1];for(const [at,words] of passages)if(t>=at)next=words;
@@ -34,6 +34,22 @@ function beganLooking(){if(!hasLooked){hasLooked=true;updatePassage();hint.class
 let lastPaint=null,theatre=null,growth=0,travel=0,energy=0,velocity=0,locked=false,lockAt=0,lockFrom=0,lockAim=0,entryAt=null;
 let whirlpool=null,warpAt=null,warpDone=false,castleReady=false,scoreLoopStart=64;
 const castleTarget=$("castleTarget"),veil=$("veil");
+const query=new URLSearchParams(location.search),embedded=query.has("embedded")&&window.parent!==window;
+let pageStartRequested=query.has("autoplay"),audioBlocked=false;
+function playScore(){
+  if(scoreError||warpDone||score.muted)return;
+  score.play().then(()=>{audioBlocked=false;buttons()}).catch(error=>{
+    if(error?.name==="NotAllowedError"){audioBlocked=true;score.muted=true;buttons();showControls()}
+    else if(error?.name!=="AbortError")scoreError=true;
+  });
+}
+window.startFromStory=()=>{
+  pageStartRequested=true;opening.classList.add("dismissed");
+  if(ready){renderer?.resize();theatre?.resize();paint(t,true);start()}
+};
+window.resetFromStory=()=>{pageStartRequested=false;audioBlocked=false;reset()};
+if(embedded||pageStartRequested)opening.classList.add("dismissed");
+
 const orbitMinTravel=2.0*TAU, orbitMinTime=22, warpDuration=reduced?5:10.5;
 const asset={overlook:picture};
 const load=(name)=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>{asset[name]=im;res()};im.onerror=rej;im.src="assets/"+name+".webp"});
@@ -132,7 +148,7 @@ function paint(time,force=false){
      status.textContent="Returning to the story.";
      // Let the final dark warp frame paint before leaving the scene.
      requestAnimationFrame(()=>requestAnimationFrame(()=>{
-       if(warpDone&&mode==="ended")location.replace("../jorindra-story.html#story-continues");
+       if(warpDone&&mode==="ended"){if(embedded)window.parent.postMessage({type:"jorinda-return"},location.origin);else location.replace("../jorindra-story.html#story-continues");}
      }));
    }
    return;
@@ -151,14 +167,14 @@ function paint(time,force=false){
  if(renderer)renderer.render(params);else fallbackRender(params);
  theatre?.render({angle:yaw,growth,warp:0,opacity:pan,pitch});
 }
-async function prepare(){try{await Promise.all([picture.complete&&picture.naturalWidth?Promise.resolve():new Promise((res,rej)=>{picture.onload=res;picture.onerror=rej}),...["empty","figures","left","right","castle","blank","adult-front-atlas","adult-side-atlas"].map(load)]);ready=true;try{renderer=createRenderer()}catch(e){console.warn(e);renderer=null}if(renderer)canvas.classList.add("ready");try{theatre=window.createOrbitTheatre(stage,asset,W,H)}catch(e){console.warn("Spatial foreground not available",e)}paint(0,true);$("begin").disabled=false;}catch(e){assetError=true;$("begin").textContent="Reload to begin";$("begin").disabled=false;status.textContent="Some artwork could not be loaded."}}
+async function prepare(){try{await Promise.all([picture.complete&&picture.naturalWidth?Promise.resolve():new Promise((res,rej)=>{picture.onload=res;picture.onerror=rej}),...["empty","figures","left","right","castle","blank","adult-front-atlas","adult-side-atlas"].map(load)]);ready=true;try{renderer=createRenderer()}catch(e){console.warn(e);renderer=null}if(renderer)canvas.classList.add("ready");try{theatre=window.createOrbitTheatre(stage,asset,W,H)}catch(e){console.warn("Spatial foreground not available",e)}paint(0,true);$("begin").disabled=false;if(pageStartRequested)start();}catch(e){assetError=true;opening.classList.remove("dismissed");$("begin").textContent="Reload to begin";$("begin").disabled=false;status.textContent="Some artwork could not be loaded."}}
 $("begin").disabled=true;prepare();
 canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();renderer=null;canvas.classList.remove("ready");paint(t,true)});
 canvas.addEventListener("webglcontextrestored",()=>{try{renderer=createRenderer();fallback?.remove();fallback=null;canvas.classList.add("ready");paint(t,true)}catch(e){}});
 window.addEventListener("resize",()=>{renderer?.resize();theatre?.resize();paint(t,true)});
-function showControls(){if(mode==="opening"||mode==="ended")return;controls.hidden=false;controls.classList.add("visible");clearTimeout(idle);if(mode==="playing")idle=setTimeout(()=>{if(!controls.contains(document.activeElement))controls.classList.remove("visible")},2700)}
+function showControls(){if(mode==="opening"||mode==="ended")return;controls.hidden=false;controls.classList.add("visible");clearTimeout(idle);if(mode==="playing"&&!audioBlocked)idle=setTimeout(()=>{if(!controls.contains(document.activeElement))controls.classList.remove("visible")},2700)}
 function buttons(){pause.classList.toggle("playing-paused",mode==="paused");pause.setAttribute("aria-label",mode==="paused"?"Resume":"Pause");pause.title=mode==="paused"?"Resume":"Pause";mute.classList.toggle("muted",score.muted);mute.setAttribute("aria-label",score.muted?"Unmute sound":"Mute sound");mute.title=score.muted?"Unmute sound":"Mute sound"}
-function start(){if(assetError){location.reload();return}if(!ready||mode==="playing")return;if(mode==="opening"){t=0;score.currentTime=0;try{score.volume=1}catch(e){}opening.classList.add("dismissed")}mode="playing";updatePassage();last=performance.now();if(!warpDone&&!scoreError)score.play().catch(()=>{scoreError=true});showControls();buttons();status.textContent="The experience has begun."}
+function start(){if(assetError){location.reload();return}if(!ready||mode==="playing")return;if(mode==="opening"){t=0;score.currentTime=0;try{score.volume=1}catch(e){}opening.classList.add("dismissed")}mode="playing";updatePassage();last=performance.now();if(!warpDone&&!scoreError)playScore();showControls();buttons();status.textContent="The experience has begun."}
 function stop(){if(mode!=="playing")return;mode="paused";score.pause();buttons();showControls();status.textContent="Paused"}
 function toggle(){if(mode==="playing")stop();else if(mode==="paused")start()}
 function unlock(){if(unlocked)return;unlocked=true;stage.classList.add("free");hint.textContent="Drag left or right to look around";stage.setAttribute("aria-label","A mountain overlook at twilight. Drag or use the left and right arrow keys to circle around the lovers.");status.textContent="You can now circle around the lovers. Drag, or use the left and right arrow keys.";hint.classList.add("visible");clearTimeout(hintTimer)}
@@ -238,8 +254,8 @@ function tick(now){
 castleTarget.addEventListener("click",enterCastle);
 $("begin").addEventListener("click",()=>{$("begin").blur();start()});
 pause.addEventListener("click",()=>{toggle();pause.blur()});
-mute.addEventListener("click",()=>{score.muted=!score.muted;buttons();mute.blur();showControls()});
-$("reset").addEventListener("click",()=>{reset();$("begin").focus({preventScroll:true})});
+mute.addEventListener("click",()=>{score.muted=!score.muted;if(!score.muted&&mode==="playing"){audioBlocked=false;try{score.currentTime=Math.min(t,score.duration||t)}catch(_){}playScore()}buttons();mute.blur();showControls()});
+$("reset").addEventListener("click",()=>{reset();if(embedded||query.has("autoplay"))start();else $("begin").focus({preventScroll:true})});
 $("full").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await main.requestFullscreen?.()}catch(e){}$("full").blur();showControls()});if(!main.requestFullscreen)$("full").hidden=true;
 stage.addEventListener("pointerdown",e=>{if(!unlocked||locked||mode!=="playing")return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};stage.setPointerCapture(e.pointerId);stage.classList.add("dragging");e.preventDefault()});
 stage.addEventListener("pointermove",e=>{if(!drag||locked||mode!=="playing"||e.pointerId!==drag.id)return;if(Math.abs(e.clientX-drag.x)>1)beganLooking();let w=stage.clientWidth;targetYaw=clamp(targetYaw-(e.clientX-drag.x)*5.9/w,yaw-TAU*.95,yaw+TAU*.95);drag.x=e.clientX;drag.y=e.clientY});

@@ -14,6 +14,14 @@
             }
             @keyframes return-to-story { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
         }
+        .story-page-turn { position: relative; }
+        .story-page-turn img { display: block; width: 100%; height: auto; }
+        .page-turn { position: absolute; right: .7rem; bottom: .7rem; display: grid; place-items: center; width: 48px; height: 48px; background: #d0ffd0; color: #0000a6; border: 1px solid #597359; box-shadow: 2px -2px 0 #597359; cursor: pointer; text-decoration: none; }
+        .page-turn:active { transform: translate(1px,-1px); box-shadow: 1px -1px 0 #597359; }
+        .page-turn svg { width: 28px; height: 28px; }
+        .story-scene-frame { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; z-index: 1002; visibility: hidden; pointer-events: none; background: #111510; }
+        .story-scene-frame.active { visibility: visible; pointer-events: auto; }
+        body.scene-active { overflow: hidden; }
     </style>
 </head>
 <body>
@@ -41,9 +49,11 @@
                 <p>THERE was once an old castle in the middle of a vast thick wood; in it there lived an old woman quite alone, and she was a witch. By day she made herself into a cat or a screech-owl, but regularly at night she became a human being again. In this way she was able to decoy wild beasts and birds, which she would kill, and boil or roast.</p>
                 <p>If any man came within a hundred paces of the castle, he was forced to stand still and could not move from the place till she gave the word of release; but if an innocent maiden came within the circle she changed her into a bird, and shut her up in a cage which she carried into a room in the castle. She must have had seven thousand cages of this kind, containing pretty birds.</p>
                 <p>Now, there was once a maiden called Jorinda who was more beautiful than all other maidens. She had promised to marry a very handsome youth named Joringel, and it was in the days of their courtship, when they took the greatest joy in being alone together, that one day they wandered out into the forest. ‘Take care,’ said Joringel; ‘do not let us go too near the castle.’</p>
-                <figure class="single-figure">
-                    <a href="jorindra/?v=20261229-reading" aria-label="Open the Jorinda and Joringel experience"><img src="jorindra/assets/overlook.webp" alt="The lovers overlooking a mountain valley at sunset" width="1672" height="941" loading="lazy" decoding="async"></a>
-                    <div class="section-action" style="margin-top: .75rem; margin-bottom: 0;"><a href="jorindra/?v=20261229-reading" class="button">Open the experience</a></div>
+                <figure class="single-figure story-page-turn">
+                    <img src="jorindra/assets/overlook.webp" alt="The lovers overlooking a mountain valley at sunset" width="1672" height="941" loading="lazy" decoding="async">
+                    <a id="turn-page" class="page-turn" href="jorindra/?v=20261229-page-turn&amp;autoplay=1" aria-label="Turn the page and enter the illustrated scene" title="Turn the page">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+                    </a>
                 </figure>
                 <p>It was a lovely evening. The sunshine glanced between the tree-trunks of the dark green-wood, while the turtle-doves sang plaintively in the old beech-trees. Yet Jorinda sat down in the sunshine, and could not help weeping and bewailing, while Joringel, too, soon became just as mournful. They both felt as miserable as if they had been going to die. Gazing round them, they found they had lost their way, and did not know how they should find the path home.</p>
                 <p id="story-continues" tabindex="-1" style="scroll-margin-top: 1.5rem;">Half the sun still appeared above the mountain; half had sunk below. Joringel peered into the bushes and saw the old walls of the castle quite close to them; he was terror-struck, and became pale as death. Jorinda was singing:</p>
@@ -65,5 +75,51 @@
         <div class="footer-inner"><p>&copy; 2023 John Skaggs. All rights reserved.</p></div>
     </footer>
     <script src="scripts/nav.js?v=20261229"></script>
+    <iframe id="story-scene" class="story-scene-frame" src="jorindra/?v=20261229-page-turn&amp;embedded=1" title="The interactive illustrated scene" allow="autoplay; fullscreen" aria-hidden="true" tabindex="-1"></iframe>
+    <script>
+    (() => {
+      const arrow = document.getElementById('turn-page');
+      const frame = document.getElementById('story-scene');
+      let active = false;
+      const start = () => {
+        if (!active) return;
+        try { frame.contentWindow.startFromStory?.(); } catch (_) {}
+      };
+      frame.addEventListener('load', start);
+      arrow.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (active) return;
+        active = true;
+        document.body.classList.add('scene-active');
+        frame.setAttribute('aria-hidden', 'false');
+        frame.tabIndex = 0;
+        frame.classList.add('active');
+        history.pushState({jorindaScene: true}, '', '#enchantment');
+        start();
+        frame.focus();
+      });
+      const closeScene = () => {
+        active = false;
+        document.body.classList.remove('scene-active');
+        frame.classList.remove('active');
+        frame.setAttribute('aria-hidden', 'true');
+        frame.tabIndex = -1;
+        try { frame.contentWindow.resetFromStory?.(); } catch (_) {}
+      };
+      window.addEventListener('message', event => {
+        if (active && event.origin === location.origin && event.source === frame.contentWindow && event.data?.type === 'jorinda-return') {
+          closeScene();
+          location.replace('jorindra-story.html#story-continues');
+        }
+      });
+      window.addEventListener('popstate', () => {
+        if (active && location.hash !== '#enchantment') {
+          closeScene();
+          arrow.focus({preventScroll:true});
+        }
+      });
+    })();
+    </script>
 </body>
 </html>

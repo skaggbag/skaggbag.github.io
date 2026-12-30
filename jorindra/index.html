@@ -7,7 +7,7 @@
 <meta name="description" content="A painterly reading of the enchantment and separation of Jorinda and Jorindel.">
 <title>Jorinda &amp; Jorindel — The Enchantment</title>
 <link rel="preload" href="assets/overlook.webp" as="image">
-<link rel="stylesheet" href="style.css?v=20261229-reading">
+<link rel="stylesheet" href="style.css?v=20261229-page-turn">
 </head>
 <body>
 <main class="experience" id="experience" aria-label="Jorinda and Jorindel: The Enchantment">
@@ -18,16 +18,13 @@
     <div id="veil" class="veil" aria-hidden="true"></div>
     <button id="castleTarget" type="button" class="castle-target" aria-label="Enter the castle" hidden></button>
   </div>
-  <div class="opening" id="opening">
-    <div class="title">
-      <p class="subtitle">A moment from Grimm</p>
-      <h1>Jorinda <i>&amp;</i> Jorindel</h1>
-      <p class="work-name">The Enchantment</p>
-      <button id="begin" class="begin" type="button"><span class="playmark" aria-hidden="true"></span> Begin</button>
-      <p class="audio-note">Sound on, if you can.</p>
+  <h1 class="sr">Jorinda and Joringel</h1>
+  <div id="storyWords" class="story-words visible">
+    <p id="storyPassage" aria-live="polite" aria-atomic="true">It was a lovely evening. The sunshine glanced between the tree-trunks of the dark green-wood, while the turtle-doves sang plaintively in the old beech-trees.</p>
+    <div class="story-start" id="opening">
+      <button id="begin" class="continue-reading" type="button" disabled>Continue reading</button>
     </div>
   </div>
-  <div id="storyWords" class="story-words" aria-live="polite" aria-atomic="true"><p id="storyPassage"></p></div>
   <p id="lookHint" class="look-hint" aria-hidden="true">Drag left or right to look around</p>
   <div id="ending" class="ending" hidden>
     <div class="end-inner">
@@ -48,6 +45,6 @@
 </main>
 <script src="orbit.js"></script>
 <script src="whirlpool.js"></script>
-<script src="experience.js?v=20261229-reading"></script>
+<script src="experience.js?v=20261229-page-turn"></script>
 </body>
 </html>
