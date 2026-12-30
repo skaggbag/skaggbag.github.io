@@ -104,7 +104,14 @@ function paint(time,force=false){
  if(whirlpool&&warpAt!==null){
    const p=clamp((time-warpAt)/warpDuration);
    whirlpool.render(p);
-   if(p>=1&&!warpDone){warpDone=true;score.pause();status.textContent="The scene has ended.";showControls();}
+   if(p>=1&&!warpDone){
+     warpDone=true;mode="ended";score.pause();controls.hidden=true;
+     status.textContent="Returning to the story.";
+     // Let the final dark warp frame paint before leaving the scene.
+     requestAnimationFrame(()=>requestAnimationFrame(()=>{
+       if(warpDone&&mode==="ended")location.replace("../jorindra-story.html#story-continues");
+     }));
+   }
    return;
  }
  // An orbit only begins once the audience actually turns. In the close-up
@@ -126,7 +133,7 @@ $("begin").disabled=true;prepare();
 canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();renderer=null;canvas.classList.remove("ready");paint(t,true)});
 canvas.addEventListener("webglcontextrestored",()=>{try{renderer=createRenderer();fallback?.remove();fallback=null;canvas.classList.add("ready");paint(t,true)}catch(e){}});
 window.addEventListener("resize",()=>{renderer?.resize();theatre?.resize();paint(t,true)});
-function showControls(){if(mode==="opening")return;controls.hidden=false;controls.classList.add("visible");clearTimeout(idle);if(mode==="playing")idle=setTimeout(()=>{if(!controls.contains(document.activeElement))controls.classList.remove("visible")},2700)}
+function showControls(){if(mode==="opening"||mode==="ended")return;controls.hidden=false;controls.classList.add("visible");clearTimeout(idle);if(mode==="playing")idle=setTimeout(()=>{if(!controls.contains(document.activeElement))controls.classList.remove("visible")},2700)}
 function buttons(){pause.classList.toggle("playing-paused",mode==="paused");pause.setAttribute("aria-label",mode==="paused"?"Resume":"Pause");pause.title=mode==="paused"?"Resume":"Pause";mute.classList.toggle("muted",score.muted);mute.setAttribute("aria-label",score.muted?"Unmute sound":"Mute sound");mute.title=score.muted?"Unmute sound":"Mute sound"}
 function start(){if(assetError){location.reload();return}if(!ready||mode==="playing")return;if(mode==="opening"){t=0;score.currentTime=0;try{score.volume=1}catch(e){}opening.classList.add("dismissed")}mode="playing";last=performance.now();if(!warpDone&&!scoreError)score.play().catch(()=>{scoreError=true});showControls();buttons();status.textContent="The experience has begun."}
 function stop(){if(mode!=="playing")return;mode="paused";score.pause();buttons();showControls();status.textContent="Paused"}

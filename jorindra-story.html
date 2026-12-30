@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jorinda and Joringel - John Skaggs</title>
     <link rel="stylesheet" href="styles.css?v=20261229-4">
+    <style>
+        @media (prefers-reduced-motion: no-preference) {
+            body:has(#story-continues:target)::before {
+                content: ""; position: fixed; inset: 0; background: #101411;
+                pointer-events: none; z-index: 1000;
+                animation: return-to-story .65s ease-out both;
+            }
+            @keyframes return-to-story { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+        }
+    </style>
 </head>
 <body>
     <div id="nav-placeholder">
@@ -33,10 +43,10 @@
                 <p>Now, there was once a maiden called Jorinda who was more beautiful than all other maidens. She had promised to marry a very handsome youth named Joringel, and it was in the days of their courtship, when they took the greatest joy in being alone together, that one day they wandered out into the forest. ‘Take care,’ said Joringel; ‘do not let us go too near the castle.’</p>
                 <p>It was a lovely evening. The sunshine glanced between the tree-trunks of the dark green-wood, while the turtle-doves sang plaintively in the old beech-trees. Yet Jorinda sat down in the sunshine, and could not help weeping and bewailing, while Joringel, too, soon became just as mournful. They both felt as miserable as if they had been going to die. Gazing round them, they found they had lost their way, and did not know how they should find the path home.</p>
                 <figure class="single-figure">
-                    <a href="jorindra/" aria-label="Open the Jorinda and Joringel experience"><img src="jorindra/assets/overlook.webp" alt="The lovers overlooking a mountain valley at sunset" width="1672" height="941" loading="lazy" decoding="async"></a>
-                    <div class="section-action" style="margin-top: .75rem; margin-bottom: 0;"><a href="jorindra/" class="button">Open the experience</a></div>
+                    <a href="jorindra/?v=20261229-return" aria-label="Open the Jorinda and Joringel experience"><img src="jorindra/assets/overlook.webp" alt="The lovers overlooking a mountain valley at sunset" width="1672" height="941" loading="lazy" decoding="async"></a>
+                    <div class="section-action" style="margin-top: .75rem; margin-bottom: 0;"><a href="jorindra/?v=20261229-return" class="button">Open the experience</a></div>
                 </figure>
-                <p>Half the sun still appeared above the mountain; half had sunk below. Joringel peered into the bushes and saw the old walls of the castle quite close to them; he was terror-struck, and became pale as death. Jorinda was singing:</p>
+                <p id="story-continues" tabindex="-1" style="scroll-margin-top: 1.5rem;">Half the sun still appeared above the mountain; half had sunk below. Joringel peered into the bushes and saw the old walls of the castle quite close to them; he was terror-struck, and became pale as death. Jorinda was singing:</p>
                 <blockquote style="font-family: 'Nimbus Roman', Georgia, serif; font-style: italic; line-height: 1.4; margin: 1em 0 1em 2em;">‘My birdie with its ring so red<br>
                      Sings sorrow, sorrow, sorrow;<br>
                     My love will mourn when I am dead,<br>
