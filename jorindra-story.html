@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="story-intro">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jorinda and Joringel - John Skaggs</title>
+    <script>if (location.hash === "#story-continues") document.documentElement.classList.remove("story-intro");</script>
     <link rel="stylesheet" href="styles.css?v=20261229-4">
     <style>
         @media (prefers-reduced-motion: no-preference) {
@@ -14,6 +15,10 @@
             }
             @keyframes return-to-story { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
         }
+        /* The first reading page ends at the illustration. The entire story
+           is revealed on return, without changing any of its text or layout. */
+        html.story-intro .story-page-turn ~ *, html.story-intro footer { display: none; }
+        html.story-intro main { padding-bottom: max(4rem, 14vh); }
         .story-page-turn { position: relative; }
         .story-page-turn img { display: block; width: 100%; height: auto; }
         .page-turn { position: absolute; right: .7rem; bottom: .7rem; display: grid; place-items: center; width: 48px; height: 48px; background: #d0ffd0; color: #0000a6; border: 1px solid #597359; box-shadow: 2px -2px 0 #597359; cursor: pointer; text-decoration: none; }
@@ -110,10 +115,14 @@
       window.addEventListener('message', event => {
         if (active && event.origin === location.origin && event.source === frame.contentWindow && event.data?.type === 'jorinda-return') {
           closeScene();
+          document.documentElement.classList.remove('story-intro');
           location.replace('jorindra-story.html#story-continues');
         }
       });
+      const syncStoryPage = () => document.documentElement.classList.toggle('story-intro', location.hash !== '#story-continues');
+      window.addEventListener('hashchange', syncStoryPage);
       window.addEventListener('popstate', () => {
+        syncStoryPage();
         if (active && location.hash !== '#enchantment') {
           closeScene();
           arrow.focus({preventScroll:true});
