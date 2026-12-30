@@ -144,7 +144,7 @@ function paint(time,force=false){
    const p=clamp((time-warpAt)/warpDuration);
    whirlpool.render(p);
    if(p>=1&&!warpDone){
-     warpDone=true;mode="ended";score.pause();controls.hidden=true;
+     warpDone=true;mode="ended";score.pause();controls.hidden=true;window.siteAnalyticsEvent?.("jorinda-finish");
      status.textContent="Returning to the story.";
      // Let the final dark warp frame paint before leaving the scene.
      requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -174,7 +174,7 @@ canvas.addEventListener("webglcontextrestored",()=>{try{renderer=createRenderer(
 window.addEventListener("resize",()=>{renderer?.resize();theatre?.resize();paint(t,true)});
 function showControls(){if(mode==="opening"||mode==="ended")return;controls.hidden=false;controls.classList.add("visible");clearTimeout(idle);if(mode==="playing"&&!audioBlocked)idle=setTimeout(()=>{if(!controls.contains(document.activeElement))controls.classList.remove("visible")},2700)}
 function buttons(){pause.classList.toggle("playing-paused",mode==="paused");pause.setAttribute("aria-label",mode==="paused"?"Resume":"Pause");pause.title=mode==="paused"?"Resume":"Pause";mute.classList.toggle("muted",score.muted);mute.setAttribute("aria-label",score.muted?"Unmute sound":"Mute sound");mute.title=score.muted?"Unmute sound":"Mute sound"}
-function start(){if(assetError){location.reload();return}if(!ready||mode==="playing")return;if(mode==="opening"){t=0;score.currentTime=0;try{score.volume=1}catch(e){}opening.classList.add("dismissed")}mode="playing";updatePassage();last=performance.now();if(!warpDone&&!scoreError)playScore();showControls();buttons();status.textContent="The experience has begun."}
+function start(){if(assetError){location.reload();return}if(!ready||mode==="playing")return;if(mode==="opening"){window.siteAnalyticsEvent?.("jorinda-start");t=0;score.currentTime=0;try{score.volume=1}catch(e){}opening.classList.add("dismissed")}mode="playing";updatePassage();last=performance.now();if(!warpDone&&!scoreError)playScore();showControls();buttons();status.textContent="The experience has begun."}
 function stop(){if(mode!=="playing")return;mode="paused";score.pause();buttons();showControls();status.textContent="Paused"}
 function toggle(){if(mode==="playing")stop();else if(mode==="paused")start()}
 function unlock(){if(unlocked)return;unlocked=true;stage.classList.add("free");hint.textContent="Drag left or right to look around";stage.setAttribute("aria-label","A mountain overlook at twilight. Drag or use the left and right arrow keys to circle around the lovers.");status.textContent="You can now circle around the lovers. Drag, or use the left and right arrow keys.";hint.classList.add("visible");clearTimeout(hintTimer)}
