@@ -103,6 +103,12 @@ section[id] { scroll-margin-top: 1rem; }
     font-weight: 700; text-decoration: none; border: 1px solid #597359;
     border-radius: 3px; line-height: 1.25;
 }
+/* Small, crisp offset gives the controls a shallow raised edge. */
+.button, .nav-toggle { box-shadow: 2px -2px 0 #597359; }
+.button:active, .nav-toggle:active {
+    transform: translate(1px, -1px);
+    box-shadow: 1px -1px 0 #597359;
+}
 .button:hover { background: #b8edb8; color: var(--ink); }
 .section-action { display: block; margin: -.15rem 0 1.15rem; }
 .gallery, .photo-grid {
