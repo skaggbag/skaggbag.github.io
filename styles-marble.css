@@ -1,0 +1,12 @@
+#visitor-jar { margin: 0 auto; width: min(100%, 15rem); text-align:center; }
+#visitor-jar svg { display:block; width:100%; height:auto; overflow:visible; }
+#visitor-jar figcaption { font-family:"Nimbus Roman", Georgia, serif; font-size:.9rem; color:#626262; margin-top:.4rem; }
+#visitor-jar[data-unavailable] svg { opacity:.7; }
+.marble-drop { animation: marble-fall .62s cubic-bezier(.35,.03,.8,.65) both; }
+@keyframes marble-fall {
+    0% { transform:translateY(var(--drop)); }
+    77% { transform:translateY(0); }
+    90% { transform:translateY(-4px); }
+    100% { transform:translateY(0); }
+}
+@media (prefers-reduced-motion:reduce) { .marble-drop { animation:none; } }
