@@ -10,3 +10,10 @@
     100% { transform:translateY(0); }
 }
 @media (prefers-reduced-motion:reduce) { .marble-drop { animation:none; } }
+#marble-overflow:empty { display:none; }
+#marble-overflow svg { display:block; margin:0; width:100%; height:auto; }
+.marble-sentinel { height:1px; }
+#visitor-jar { position:relative; }
+#visitor-jar .jar-toggle { display:block; width:100%; padding:0; margin:0; border:0; background:transparent; color:inherit; }
+#visitor-jar figcaption:not([hidden]) { position:absolute; top:1rem; left:50%; transform:translateX(-50%); z-index:2; font:700 1rem "Nimbus Sans",Arial,sans-serif; color:var(--blue); border:1px solid var(--blue); background:var(--canvas); box-shadow:2px -2px 0 #b7b7a6; padding:.3rem .8rem; border-radius:2px; min-width:3rem; }
+#visitor-jar figcaption[hidden] { display:none; }

@@ -6,9 +6,9 @@
     <title>Projects</title>
     <link rel="stylesheet" href="styles.css?v=20261229-4">
 <script src="scripts/analytics.js?v=20261230"></script>
-<link rel="stylesheet" href="styles-marble.css?v=20261230">
-<script defer src="scripts/marble-art.js?v=20261230"></script>
-<script defer src="scripts/marbles.js?v=20261230"></script>
+<link rel="stylesheet" href="styles-marble.css?v=20261230-v2">
+<script defer src="scripts/marble-art.js?v=20261230-v2"></script>
+<script defer src="scripts/marbles.js?v=20261230-v2"></script>
 </head>
 <body>
     <div id="nav-placeholder">
@@ -78,7 +78,8 @@
         </section>
         <section id="marble-jar">
             <figure id="visitor-jar">
-                <svg viewBox="0 0 180 245" role="img" aria-label="A glass jar holding one marble per website visit.">
+                <button type="button" class="jar-toggle" aria-label="Glass jar" aria-expanded="false" aria-controls="jar-count-popover">
+                <svg viewBox="0 0 180 245" aria-hidden="true">
                     <defs>
                         <radialGradient id="marble-blue" cx="30%" cy="23%" r="76%"><stop stop-color="#e4fbff"/><stop offset=".45" stop-color="#70a9c9"/><stop offset="1" stop-color="#264c8c"/></radialGradient>
 <radialGradient id="marble-amber" cx="30%" cy="23%" r="76%"><stop stop-color="#fff8d5"/><stop offset=".45" stop-color="#e3b352"/><stop offset="1" stop-color="#a46c22"/></radialGradient>
@@ -102,8 +103,11 @@
                     <ellipse cx="90" cy="29" rx="59" ry="10" fill="#c7d9d1" fill-opacity=".45" stroke="#6c8e88" stroke-width="1.4"/>
                     <ellipse cx="90" cy="29" rx="53" ry="6" fill="#ffffe6" fill-opacity=".8" stroke="#7e9b96" stroke-width=".7"/>
                     <path d="M40 37H140M40 42H140" fill="none" stroke="#9bb4ac" stroke-width=".8" opacity=".65"/>
+                    <g id="marble-spill"></g>
                 </svg>
-                <figcaption aria-live="polite">One marble for every visit.</figcaption>
+                </button>
+                <figcaption id="jar-count-popover" hidden aria-live="polite">—</figcaption>
+                <div id="marble-overflow"></div>
             </figure>
         </section>
     </main>
