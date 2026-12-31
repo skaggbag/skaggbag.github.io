@@ -101,3 +101,9 @@ h1 i{font-weight:400;color:#e6cd98}
  .story-start{bottom:0}
  .continue-reading{font-size:.94rem;padding:4px 10px;min-height:40px}
 }
+
+/* A quiet page-turn cue, always available while the scene is playing. */
+.advance-scene{position:absolute;z-index:10;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;align-items:center;gap:.7em;min-height:44px;padding:6px 14px;border:1px solid #e9dfc38c;border-radius:2px;background:#131a13c9;color:#f4e8c7;font:400 1rem/1.2 Georgia,serif;cursor:pointer;touch-action:manipulation}
+.advance-scene[hidden]{display:none}
+.advance-scene b{font-size:1.25em;font-weight:400}
+.advance-scene:hover,.advance-scene:focus-visible{background:#30382c;outline:1px solid #f4e8c7;outline-offset:3px}
