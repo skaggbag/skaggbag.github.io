@@ -16,7 +16,8 @@ const passages=[
  [81,"Gazing round them, they found they had lost their way, and did not know how they should find the path home."]
 ];
 const castlePassage="Joringel peered into the bushes and saw the old walls of the castle quite close to them; he was terror-struck, and became pale as death.";
-let displayedPassage="",hasLooked=false;
+let displayedPassage="",hasLooked=false,lastAdvance=-Infinity;
+const advanceButton=$("advance"), nextBeats=[26,57,81,100];
 function updatePassage(){
  let next="";
  if(mode!=="ended"&&warpAt===null){
@@ -50,7 +51,7 @@ window.startFromStory=()=>{
 window.resetFromStory=()=>{pageStartRequested=false;audioBlocked=false;reset()};
 if(embedded||pageStartRequested)opening.classList.add("dismissed");
 
-const orbitMinTravel=2.0*TAU, orbitMinTime=22, warpDuration=reduced?5:10.5;
+const orbitMinTravel=1.25*TAU, orbitMinTime=9, warpDuration=reduced?2:5;
 const asset={overlook:picture};
 const load=(name)=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>{asset[name]=im;res()};im.onerror=rej;im.src="assets/"+name+".webp"});
 function createRenderer(){
@@ -174,11 +175,30 @@ canvas.addEventListener("webglcontextrestored",()=>{try{renderer=createRenderer(
 window.addEventListener("resize",()=>{renderer?.resize();theatre?.resize();paint(t,true)});
 function showControls(){if(mode==="opening"||mode==="ended")return;controls.hidden=false;controls.classList.add("visible");clearTimeout(idle);if(mode==="playing"&&!audioBlocked)idle=setTimeout(()=>{if(!controls.contains(document.activeElement))controls.classList.remove("visible")},2700)}
 function buttons(){pause.classList.toggle("playing-paused",mode==="paused");pause.setAttribute("aria-label",mode==="paused"?"Resume":"Pause");pause.title=mode==="paused"?"Resume":"Pause";mute.classList.toggle("muted",score.muted);mute.setAttribute("aria-label",score.muted?"Unmute sound":"Mute sound");mute.title=score.muted?"Unmute sound":"Mute sound"}
-function start(){if(assetError){location.reload();return}if(!ready||mode==="playing")return;if(mode==="opening"){window.siteAnalyticsEvent?.("jorinda-start");t=0;score.currentTime=0;try{score.volume=1}catch(e){}opening.classList.add("dismissed")}mode="playing";updatePassage();last=performance.now();if(!warpDone&&!scoreError)playScore();showControls();buttons();status.textContent="The experience has begun."}
-function stop(){if(mode!=="playing")return;mode="paused";score.pause();buttons();showControls();status.textContent="Paused"}
+function start(){if(assetError){location.reload();return}if(!ready||mode==="playing")return;if(mode==="opening"){window.siteAnalyticsEvent?.("jorinda-start");t=0;score.currentTime=0;try{score.volume=1}catch(e){}opening.classList.add("dismissed")}mode="playing";updatePassage();last=performance.now();if(!warpDone&&!scoreError)playScore();showControls();buttons();status.textContent="The experience has begun. Tap or press A to advance.";updateAdvance()}
+function stop(){if(mode!=="playing")return;mode="paused";score.pause();buttons();showControls();status.textContent="Paused";updateAdvance()}
 function toggle(){if(mode==="playing")stop();else if(mode==="paused")start()}
-function unlock(){if(unlocked)return;unlocked=true;stage.classList.add("free");hint.textContent="Drag left or right to look around";stage.setAttribute("aria-label","A mountain overlook at twilight. Drag or use the left and right arrow keys to circle around the lovers.");status.textContent="You can now circle around the lovers. Drag, or use the left and right arrow keys.";hint.classList.add("visible");clearTimeout(hintTimer)}
-function reset(){growth=travel=energy=velocity=0;locked=false;lockAt=lockFrom=lockAim=0;entryAt=null;castleReady=false;warpAt=null;warpDone=false;whirlpool?.remove();whirlpool=null;castleTarget.hidden=true;veil.style.opacity=0;score.pause();score.currentTime=0;try{score.volume=1}catch(e){};mode="opening";t=0;hasLooked=false;updatePassage();yaw=pitch=targetYaw=targetPitch=0;unlocked=false;drag=null;stage.classList.remove("free","dragging","locked","warping");stage.setAttribute("aria-label","Two young lovers sit very still on a bench, looking into a mountain valley at sunset.");hint.textContent="Drag left or right to look around";hint.classList.remove("visible");clearTimeout(hintTimer);opening.classList.remove("dismissed");controls.hidden=true;paint(0,true)}
+function unlock(){if(unlocked)return;unlocked=true;stage.classList.add("free");hint.textContent="Drag to look around, or tap to continue";stage.setAttribute("aria-label","A mountain overlook at twilight. Drag or use the left and right arrow keys to circle around the lovers.");status.textContent="You can now circle around the lovers. Drag, or use the left and right arrow keys.";hint.classList.add("visible");clearTimeout(hintTimer)}
+function reset(){growth=travel=energy=velocity=0;locked=false;lockAt=lockFrom=lockAim=0;entryAt=null;castleReady=false;warpAt=null;warpDone=false;whirlpool?.remove();whirlpool=null;castleTarget.hidden=true;veil.style.opacity=0;score.pause();score.currentTime=0;try{score.volume=1}catch(e){};mode="opening";t=0;lastAdvance=-Infinity;hasLooked=false;updatePassage();yaw=pitch=targetYaw=targetPitch=0;unlocked=false;drag=null;stage.classList.remove("free","dragging","locked","warping");stage.setAttribute("aria-label","Two young lovers sit very still on a bench, looking into a mountain valley at sunset.");hint.textContent="Drag left or right to look around";hint.classList.remove("visible");clearTimeout(hintTimer);opening.classList.remove("dismissed");controls.hidden=true;updateAdvance();paint(0,true)}
+function lockCastle(castle=PI+TAU*Math.round((yaw-PI)/TAU)){
+ locked=true;lockAt=t;lockFrom=yaw;lockAim=castle;entryAt??=t-2.6;
+ beganLooking();drag=null;stage.classList.remove("free","dragging");stage.classList.add("locked");
+ hint.classList.remove("visible");status.textContent="The castle holds the view.";
+}
+function updateAdvance(){
+ const visible=mode==="playing"&&!warpDone&&warpAt===null;
+ advanceButton.hidden=!visible;
+ if(visible){const label=locked?"Enter castle":unlocked?"Continue":"Next", span=advanceButton.querySelector("span");if(span.textContent!==label)span.textContent=label;}
+}
+function advance(){
+ if(mode!=="playing"||warpDone||warpAt!==null||performance.now()-lastAdvance<160)return;
+ lastAdvance=performance.now();
+ if(!unlocked){t=nextBeats.find(at=>at>t+.1)??release;if(t>=release)unlock();updatePassage();paint(t,true);}
+ else if(!locked){lockCastle();updatePassage();paint(t,true);}
+ else if(castleReady)enterCastle();
+ else {t=Math.max(t,lockAt+1.5);yaw=lockAim;castleReady=true;paint(t,true);enterCastle();}
+ updateAdvance();showControls();
+}
 function enterCastle(){
  if(!castleReady||warpAt!==null||mode!=="playing")return;
  castleTarget.hidden=true;castleReady=false;hint.classList.remove("visible");clearTimeout(hintTimer);
@@ -194,11 +214,8 @@ function enterCastle(){
 function tick(now){
  let dt=clamp((now-last)/1000,0,1.0);last=now;
  if(mode==="playing"){
-  // Continuously sampled wall-clock camera movement. The soundtrack only
-  // gently corrects drift; quantized media timestamps can never step the view.
-  if(t<release&&!scoreError&&!score.paused&&score.readyState>=2){
-   let drift=score.currentTime-t;t+=dt*clamp(1+drift*.65,.65,1.35);
-  }else t+=dt;
+  // The original visual timeline runs faster, independently of the score.
+  if(t<release)t=Math.min(release,t+dt*2.65);else t+=dt;
   if(t>=release)unlock();
  }
  if(unlocked&&mode==="playing"&&warpAt===null){
@@ -220,24 +237,20 @@ function tick(now){
    let panic=clamp(velocity/2.25);
    let stealth=smooth(3,17,age);
    energy=clamp(energy+dt*(.0015+.006*stealth)+arc*(.034+.088*panic*panic)*(.25+.75*stealth),0,1.45);
-   let cap=(.09+.91*smooth(TAU*.28,TAU*1.85,travel))*smooth(2,22,age);
-   const slowCreep=smooth(9,58,age)*(.09+.53*smooth(TAU*.25,TAU*2,travel));
+   let cap=(.09+.91*smooth(TAU*.18,TAU*1.15,travel))*smooth(1,9,age);
+   const slowCreep=smooth(3,18,age)*(.09+.53*smooth(TAU*.2,TAU*1.3,travel));
    const desired=Math.min(1,cap,Math.max(energy,slowCreep));
    growth=Math.max(growth,mix(growth,desired,1-Math.exp(-dt*mix(1.25,4.8,panic))));
    // Let the audience complete several circles. Even when ready, surrender
    // control only when the actual direction next aligns with the castle.
    let castle=PI+TAU*Math.round((yaw-PI)/TAU);
    let crossing=(previous-castle)*(yaw-castle)<=0;
-   if(travel>=orbitMinTravel&&age>=orbitMinTime&&growth>=.86&&(Math.abs(yaw-castle)<.13||crossing)){
-     locked=true;lockAt=t;lockFrom=yaw;lockAim=castle;
-     drag=null;stage.classList.remove("free","dragging");stage.classList.add("locked");
-     hint.classList.remove("visible");status.textContent="The castle holds the view.";
-   }
+   if(travel>=orbitMinTravel&&age>=orbitMinTime&&growth>=.60&&(Math.abs(yaw-castle)<.13||crossing)){lockCastle(castle)}
   }else{
    yaw=mix(lockFrom,lockAim,smooth(0,1.5,t-lockAt));
    pitch=mix(pitch,0,1-Math.exp(-dt*5));
    growth=Math.max(growth,mix(growth,1,1-Math.exp(-dt*1.9)));
-   if(t-lockAt>=2.0&&!castleReady){
+   if(t-lockAt>=1.25&&!castleReady){
      castleReady=true;castleTarget.hidden=false;hint.textContent="Touch the castle";hint.classList.add("visible");
      clearTimeout(hintTimer);
      status.textContent="The castle holds the view. Select the castle to enter.";
@@ -245,23 +258,29 @@ function tick(now){
   }
  }
  if(mode==="playing"&&warpAt!==null&&!warpDone){
-   try{score.volume=1-smooth(4.5,warpDuration,t-warpAt)*.92}catch(e){}
+   try{score.volume=1-smooth(0,warpDuration,t-warpAt)*.92}catch(e){}
  }
  updatePassage();
+ updateAdvance();
  if(mode!=="opening")paint(t);
  requestAnimationFrame(tick)
 }
 castleTarget.addEventListener("click",enterCastle);
 $("begin").addEventListener("click",()=>{$("begin").blur();start()});
 pause.addEventListener("click",()=>{toggle();pause.blur()});
-mute.addEventListener("click",()=>{score.muted=!score.muted;if(!score.muted&&mode==="playing"){audioBlocked=false;try{score.currentTime=Math.min(t,score.duration||t)}catch(_){}playScore()}buttons();mute.blur();showControls()});
+mute.addEventListener("click",()=>{score.muted=!score.muted;if(!score.muted&&mode==="playing"){audioBlocked=false;try{score.currentTime=Math.min(t/2.65,score.duration||t)}catch(_){}playScore()}buttons();mute.blur();showControls()});
 $("reset").addEventListener("click",()=>{reset();if(embedded||query.has("autoplay"))start();else $("begin").focus({preventScroll:true})});
 $("full").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await main.requestFullscreen?.()}catch(e){}$("full").blur();showControls()});if(!main.requestFullscreen)$("full").hidden=true;
-stage.addEventListener("pointerdown",e=>{if(!unlocked||locked||mode!=="playing")return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};stage.setPointerCapture(e.pointerId);stage.classList.add("dragging");e.preventDefault()});
-stage.addEventListener("pointermove",e=>{if(!drag||locked||mode!=="playing"||e.pointerId!==drag.id)return;if(Math.abs(e.clientX-drag.x)>1)beganLooking();let w=stage.clientWidth;targetYaw=clamp(targetYaw-(e.clientX-drag.x)*5.9/w,yaw-TAU*.95,yaw+TAU*.95);drag.x=e.clientX;drag.y=e.clientY});
+stage.addEventListener("pointerdown",e=>{if(!unlocked||locked||mode!=="playing")return;if(e.target.closest("button")||!e.isPrimary||e.button!==0)return;drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,id:e.pointerId};stage.setPointerCapture(e.pointerId);stage.classList.add("dragging");e.preventDefault()});
+stage.addEventListener("pointermove",e=>{if(!drag||locked||mode!=="playing"||e.pointerId!==drag.id)return;if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>10)beganLooking();else if(!hasLooked)return;let w=stage.clientWidth;targetYaw=clamp(targetYaw-(e.clientX-drag.x)*5.9/w,yaw-TAU*.95,yaw+TAU*.95);drag.x=e.clientX;drag.y=e.clientY});
 const endDrag=()=>{drag=null;stage.classList.remove("dragging")};stage.addEventListener("pointerup",endDrag);stage.addEventListener("pointercancel",endDrag);stage.addEventListener("lostpointercapture",endDrag);
-main.addEventListener("pointermove",showControls);main.addEventListener("pointerdown",showControls);
-document.addEventListener("keydown",e=>{if(mode==="opening"||e.target.tagName==="BUTTON")return;if(e.code==="Space"){e.preventDefault();toggle()}else if(e.key.toLowerCase()==="m"){score.muted=!score.muted;buttons()}else if(unlocked&&!locked&&mode==="playing"&&["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();if(e.key==="ArrowLeft")targetYaw=Math.max(yaw-TAU*.95,targetYaw-.30);if(e.key==="ArrowRight")targetYaw=Math.min(yaw+TAU*.95,targetYaw+.30);beganLooking()}showControls()});
+let tap=null;
+main.addEventListener("pointerdown",e=>{showControls();if(e.isPrimary&&e.button===0&&!e.target.closest("button"))tap={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}});
+main.addEventListener("pointermove",e=>{showControls();if(tap?.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)tap.moved=true});
+main.addEventListener("pointerup",e=>{if(tap?.id!==e.pointerId)return;const stationary=!tap.moved&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=10;tap=null;if(stationary&&!e.target.closest("button"))advance()});
+main.addEventListener("pointercancel",()=>{tap=null});
+advanceButton.addEventListener("click",()=>{advance();advanceButton.blur()});
+document.addEventListener("keydown",e=>{if(mode==="opening"||e.target.tagName==="BUTTON")return;if(e.key==="Enter"||e.key.toLowerCase()==="a"){e.preventDefault();if(!e.repeat)advance()}else if(e.code==="Space"){e.preventDefault();toggle()}else if(e.key.toLowerCase()==="m"){score.muted=!score.muted;buttons()}else if(unlocked&&!locked&&mode==="playing"&&["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();if(e.key==="ArrowLeft")targetYaw=Math.max(yaw-TAU*.95,targetYaw-.30);if(e.key==="ArrowRight")targetYaw=Math.min(yaw+TAU*.95,targetYaw+.30);beganLooking()}showControls()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&mode==="playing")stop()});score.addEventListener("error",()=>{scoreError=true});score.addEventListener("ended",()=>{if(mode==="playing"&&!warpDone&&score.duration>scoreLoopStart+5){score.currentTime=scoreLoopStart;score.play().catch(()=>{scoreError=true})}});document.addEventListener("fullscreenchange",()=>{let msg=document.fullscreenElement?"Exit fullscreen":"Enter fullscreen";$("full").setAttribute("aria-label",msg);$("full").title=msg;renderer?.resize();theatre?.resize();paint(t,true)});
 requestAnimationFrame(tick);
 })();
